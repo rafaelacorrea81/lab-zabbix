@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lab de Redes — Zabbix & VMs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<header class="site-header">
+  <a class="header-logo" href="#">
+    <div class="logo-icon">ZB</div>
+    <span class="logo-text">Lab<span>Redes</span></span>
+  </a>
+  <div class="header-meta">
+    <span class="badge badge-blue">Intermediário</span>
+    <span class="badge badge-green">4h</span>
+    <span class="badge badge-amber">VirtualBox</span>
+  </div>
+</header>
+
+<!-- ===== LAYOUT ===== -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-progress">
+      <div class="nav-progress-label">
+        <span>Progresso</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Visão Geral</div>
+      <a class="nav-item" href="#hero">
+        <span class="nav-num" style="background:#8b949e">⌂</span> Início
+      </a>
+      <a class="nav-item" href="#topologia">
+        <span class="nav-num" style="background:#39d0d8">⬡</span> Topologia
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Fases do Lab</div>
+      <a class="nav-item" href="#fase1">
+        <span class="nav-num" style="background:#388bfd">1</span> Hardware Virtual
+      </a>
+      <a class="nav-item" href="#fase2">
+        <span class="nav-num" style="background:#39d0d8">2</span> Sistemas Op.
+      </a>
+      <a class="nav-item" href="#fase3">
+        <span class="nav-num" style="background:#3fb950">3</span> Rede & IPs
+      </a>
+      <a class="nav-item" href="#fase4">
+        <span class="nav-num" style="background:#d29922">4</span> Zabbix Appliance
+      </a>
+      <a class="nav-item" href="#fase5">
+        <span class="nav-num" style="background:#f85149">5</span> Agentes
+      </a>
+      <a class="nav-item" href="#fase6">
+        <span class="nav-num" style="background:#bc8cff">6</span> Monitoramento
+      </a>
+      <a class="nav-item" href="#fase7">
+        <span class="nav-num" style="background:#ff7b72">7</span> Avaliação
+      </a>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Checklist</div>
+      <a class="nav-item" href="#entrega">
+        <span class="nav-num" style="background:#3fb950">✓</span> Entregáveis
+      </a>
+    </div>
+  </nav>
+
+  <!-- CONTEÚDO -->
+  <main class="main-content">
+
+    <!-- ========== HERO ========== -->
+    <section class="hero" id="hero">
+      <div class="hero-eyebrow">Laboratório Prático — Infraestrutura de TI</div>
+      <h1>Monitoramento de Redes<br/>com <em>Zabbix & VMs</em></h1>
+      <p class="hero-desc">
+        Construa do zero um ambiente virtualizado que simula uma infraestrutura corporativa real.
+        Configure um servidor <strong>Zabbix Appliance</strong> para monitorar a "saúde" de máquinas
+        <strong>Windows 11 Pro</strong> e <strong>Ubuntu Linux</strong> isoladas em uma rede interna privada.
+      </p>
+      <div class="hero-tags">
+        <span class="badge badge-blue">VirtualBox 7.x</span>
+        <span class="badge badge-green">Zabbix 7.0 LTS</span>
+        <span class="badge badge-blue">Windows 11 Pro</span>
+        <span class="badge badge-blue">Ubuntu 22.04</span>
+        <span class="badge badge-amber">Rede Interna / NAT</span>
+      </div>
+    </section>
+
+    <!-- ========== TOPOLOGIA ========== -->
+    <section class="topology-card" id="topologia">
+      <div class="topology-title">Arquitetura do Laboratório</div>
+
+      <div class="topology-grid">
+        <div class="topo-node server">
+          <div class="topo-node-icon">🖥️</div>
+          <div class="topo-node-name">ZabbixServer</div>
+          <div class="topo-node-ip">192.168.56.10</div>
+          <div class="topo-node-role">Zabbix Appliance (AlmaLinux)</div>
+          <div style="margin-top:8px">
+            <span class="badge badge-blue" style="font-size:10px">NAT + Rede Interna</span>
+          </div>
+        </div>
+        <div class="topo-node">
+          <div class="topo-node-icon">🪟</div>
+          <div class="topo-node-name">ClienteWindows</div>
+          <div class="topo-node-ip">192.168.56.20</div>
+          <div class="topo-node-role">Windows 11 Pro</div>
+          <div style="margin-top:8px">
+            <span class="badge badge-amber" style="font-size:10px">Rede Interna</span>
+          </div>
+        </div>
+        <div class="topo-node">
+          <div class="topo-node-icon">🐧</div>
+          <div class="topo-node-name">ClienteLinux</div>
+          <div class="topo-node-ip">192.168.56.30</div>
+          <div class="topo-node-role">Ubuntu 22.04 Desktop</div>
+          <div style="margin-top:8px">
+            <span class="badge badge-amber" style="font-size:10px">Rede Interna</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="topo-legend">
+        <div class="topo-legend-item">
+          <div class="legend-dot" style="background:var(--accent-blue)"></div>
+          <span>NAT — acesso à Internet (para baixar pacotes)</span>
+        </div>
+        <div class="topo-legend-item">
+          <div class="legend-dot" style="background:var(--accent-amber)"></div>
+          <span>Rede Interna <code>labrede</code> — switch virtual isolado</span>
+        </div>
+        <div class="topo-legend-item">
+          <div class="legend-dot" style="background:var(--accent-green)"></div>
+          <span>Porta TCP 10050 — comunicação Agente → Servidor</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 1
+    ====================================================== -->
+    <section class="phase-section" id="fase1">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #388bfd">FASE 01</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Preparando o "Hardware" Virtual</div>
+          <div class="phase-duration">Duração estimada: 20 minutos</div>
+        </div>
+      </div>
+
+      <div class="callout concept">
+        <div class="callout-icon">💡</div>
+        <div class="callout-body">
+          <div class="callout-title">Conceito: O que é um Hypervisor?</div>
+          O VirtualBox é um hypervisor do Tipo 2 — ele roda sobre um sistema operacional já existente (seu Windows ou Mac) e cria máquinas virtuais completas com CPU, RAM e disco simulados. Pense nele como um "simulador de computador" capaz de rodar vários computadores ao mesmo tempo, dentro do seu computador físico.
+        </div>
+      </div>
+
+      <!-- Etapa 1.1 -->
+      <div class="step open" id="step-1-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">1.1</span>
+          <span class="step-title">Entendendo os Modos de Rede do VirtualBox</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>Antes de criar as VMs, compreenda a diferença entre os modos de rede. Esta é uma das configurações mais importantes do laboratório:</p>
+
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Modo</th>
+                <th>VMs se enxergam?</th>
+                <th>Acessa a Internet?</th>
+                <th>Ideal para</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>NAT</code></td>
+                <td>❌ Não</td>
+                <td>✅ Sim</td>
+                <td>Baixar pacotes e atualizações</td>
+              </tr>
+              <tr>
+                <td><code>Rede Interna</code></td>
+                <td>✅ Sim</td>
+                <td>❌ Não</td>
+                <td>Comunicação isolada entre VMs</td>
+              </tr>
+              <tr>
+                <td><code>Bridge (Ponte)</code></td>
+                <td>✅ Sim</td>
+                <td>✅ Sim</td>
+                <td>Expor a VM na rede física real</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="callout tip">
+            <div class="callout-icon">🎯</div>
+            <div class="callout-body">
+              <div class="callout-title">Estratégia do Laboratório</div>
+              O servidor Zabbix terá <strong>dois adaptadores</strong>: NAT (para baixar o Zabbix/atualizações) e Rede Interna (para falar com os clientes). Os clientes terão <strong>apenas</strong> a Rede Interna — eles não precisam de internet.
+            </div>
+          </div>
+
+          <div class="callout warning">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+              <div class="callout-title">Atenção ao Nome da Rede</div>
+              O nome da rede interna é sensível a maiúsculas. Use exatamente <code>labrede</code> (minúsculo) em todas as VMs. Se um aluno digitar <code>LabRede</code> e outro <code>labrede</code>, eles estarão em switches virtuais diferentes e as máquinas <strong>não se comunicarão</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 1.2 -->
+      <div class="step open" id="step-1-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">1.2</span>
+          <span class="step-title">Criar as três VMs no VirtualBox</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>Crie as máquinas virtuais com as seguintes especificações. Vá em <strong>Máquina → Nova</strong> no VirtualBox:</p>
+
+          <div class="tabs-container">
+            <div class="tabs-nav">
+              <button class="tab-btn active" onclick="openTab(event, 'vm-server')">🖥️ ZabbixServer</button>
+              <button class="tab-btn" onclick="openTab(event, 'vm-windows')">🪟 ClienteWindows</button>
+              <button class="tab-btn" onclick="openTab(event, 'vm-linux')">🐧 ClienteLinux</button>
+            </div>
+            <div id="vm-server" class="tab-pane active">
+              <table class="data-table">
+                <tr><th>Campo</th><th>Valor</th></tr>
+                <tr><td>Nome</td><td><code>ZabbixServer</code></td></tr>
+                <tr><td>Tipo</td><td>Linux / Other Linux (64-bit)</td></tr>
+                <tr><td>RAM</td><td>2048 MB (mínimo) — recomendado 3072 MB</td></tr>
+                <tr><td>Disco</td><td>20 GB (VDI, alocação dinâmica)</td></tr>
+                <tr><td>Adaptador 1</td><td><strong>NAT</strong> — para internet</td></tr>
+                <tr><td>Adaptador 2</td><td><strong>Rede Interna</strong> — nome: <code>labrede</code></td></tr>
+                <tr><td>ISO</td><td>zabbix_appliance-7.0.x-x86_64.ova</td></tr>
+              </table>
+              <div class="callout tip">
+                <div class="callout-icon">💡</div>
+                <div class="callout-body">
+                  <div class="callout-title">Zabbix Appliance — Vantagem Principal</div>
+                  Em vez de instalar Ubuntu Server manualmente e configurar MySQL + Apache + Zabbix do zero (processo de ~60 minutos), usaremos a <strong>Appliance oficial do Zabbix</strong>. Ela já vem com tudo pré-instalado. Economizamos tempo e focamos no que realmente importa: monitoramento.
+                </div>
+              </div>
+            </div>
+            <div id="vm-windows" class="tab-pane">
+              <table class="data-table">
+                <tr><th>Campo</th><th>Valor</th></tr>
+                <tr><td>Nome</td><td><code>ClienteWindows</code></td></tr>
+                <tr><td>Tipo</td><td>Windows 11 (64-bit)</td></tr>
+                <tr><td>RAM</td><td>4096 MB (Win 11 exige mínimo 4 GB)</td></tr>
+                <tr><td>Disco</td><td>64 GB (VDI, alocação dinâmica)</td></tr>
+                <tr><td>Adaptador 1</td><td><strong>Rede Interna</strong> — nome: <code>labrede</code></td></tr>
+                <tr><td>ISO</td><td>Windows11_Pro.iso</td></tr>
+              </table>
+              <div class="callout warning">
+                <div class="callout-icon">⚠️</div>
+                <div class="callout-body">
+                  <div class="callout-title">TPM 2.0 no Windows 11</div>
+                  O Windows 11 exige chip TPM 2.0. No VirtualBox 7.x, habilite em <strong>Configurações → Sistema → aba "Placa-mãe" → TPM: v2.0</strong>.
+                </div>
+              </div>
+            </div>
+            <div id="vm-linux" class="tab-pane">
+              <table class="data-table">
+                <tr><th>Campo</th><th>Valor</th></tr>
+                <tr><td>Nome</td><td><code>ClienteLinux</code></td></tr>
+                <tr><td>Tipo</td><td>Linux / Ubuntu (64-bit)</td></tr>
+                <tr><td>RAM</td><td>2048 MB</td></tr>
+                <tr><td>Disco</td><td>20 GB (VDI, alocação dinâmica)</td></tr>
+                <tr><td>Adaptador 1</td><td><strong>Rede Interna</strong> — nome: <code>labrede</code></td></tr>
+                <tr><td>ISO</td><td>ubuntu-22.04-desktop-amd64.iso</td></tr>
+              </table>
+            </div>
+          </div>
+
+          <p class="video-label">Vídeo de apoio: <a href="https://www.youtube.com/playlist?list=PLHz_AreHm4dmSj0MHol_4alYLkrQ390KY" target="_blank" rel="noopener noreferrer">Como configurar adaptadores de rede no VirtualBox</a></p>
+          <div class="video-wrapper">
+            <iframe
+              src="https://www.youtube.com/embed/videoseries?list=PLHz_AreHm4dmSj0MHol_4alYLkrQ390KY"
+              title="Como configurar rede no VirtualBox"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 2
+    ====================================================== -->
+    <section class="phase-section" id="fase2">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #39d0d8">FASE 02</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Instalando os Sistemas Operacionais</div>
+          <div class="phase-duration">Duração estimada: 60 minutos</div>
+        </div>
+      </div>
+
+      <!-- Etapa 2.1 Appliance -->
+      <div class="step open" id="step-2-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">2.1</span>
+          <span class="step-title">Importar o Zabbix Appliance (Servidor)</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <div class="callout concept">
+            <div class="callout-icon">📦</div>
+            <div class="callout-body">
+              <div class="callout-title">O que é uma Appliance?</div>
+              Uma <em>Virtual Appliance</em> é uma "VM pronta para uso" — um pacote <code>.ova</code> que contém o sistema operacional já instalado e configurado. A equipe Zabbix disponibiliza uma appliance oficial baseada em AlmaLinux (compatível com RHEL/CentOS) com o Zabbix Server, banco de dados e frontend já funcionando.
+            </div>
+          </div>
+
+          <h4>Passo a passo para importar o .OVA</h4>
+          <ol>
+            <li>Baixe o arquivo em: <code>https://www.zabbix.com/download_appliance</code></li>
+            <li>No VirtualBox, vá em: <strong>Arquivo → Importar Appliance...</strong></li>
+            <li>Selecione o arquivo <code>.ova</code> baixado e clique em <strong>Próximo</strong></li>
+            <li>Revise as configurações — ajuste a RAM se necessário (mínimo 2048 MB)</li>
+            <li>Clique em <strong>Importar</strong> e aguarde (pode demorar 2–5 minutos)</li>
+          </ol>
+
+          <div class="callout warning">
+            <div class="callout-icon">⚠️</div>
+            <div class="callout-body">
+              <div class="callout-title">Configurar os Adaptadores de Rede Após Importar</div>
+              A appliance importada provavelmente terá apenas 1 adaptador. Após a importação, <strong>antes de ligar a VM</strong>, vá em Configurações → Rede e adicione o Adaptador 2 como Rede Interna (<code>labrede</code>). Confirme que o Adaptador 1 está em NAT.
+            </div>
+          </div>
+
+          <div class="img-placeholder">
+            <div class="img-placeholder-icon">🖼️</div>
+            <div>Imagem: Tela de importação de Appliance no VirtualBox</div>
+            <div style="margin-top:4px; font-size:11px; color:#484f58">Substitua por captura real: Arquivo → Importar Appliance</div>
+          </div>
+          <!-- <img src="placeholder-import-appliance.jpg" alt="Importando Zabbix Appliance no VirtualBox" class="lab-img"> -->
+
+          <h4>Credenciais padrão da Appliance</h4>
+          <table class="data-table">
+            <tr><th>Acesso</th><th>Usuário</th><th>Senha</th></tr>
+            <tr><td>Sistema (console/SSH)</td><td><code>root</code></td><td><code>zabbix</code></td></tr>
+            <tr><td>Painel Web Zabbix</td><td><code>Admin</code></td><td><code>zabbix</code></td></tr>
+            <tr><td>Banco de dados</td><td><code>zabbix</code></td><td><code>zabbix</code></td></tr>
+          </table>
+
+          <div class="callout danger">
+            <div class="callout-icon">🔐</div>
+            <div class="callout-body">
+              <div class="callout-title">Mude as Senhas Após o Primeiro Login!</div>
+              As senhas padrão são públicas e conhecidas. Em qualquer ambiente real, mudá-las imediatamente é obrigatório. No laboratório, seu professor pode solicitar que você altere pelo menos a senha do painel web como exercício de boas práticas.
+            </div>
+          </div>
+
+          <p class="video-label">Vídeo de apoio: <a href="https://www.youtube.com/watch?v=F3G6L6f_t6c" target="_blank" rel="noopener noreferrer">Importando e configurando o Zabbix Appliance no VirtualBox</a></p>
+          <div class="video-wrapper">
+            <iframe
+              src="https://www.youtube.com/embed/F3G6L6f_t6c"
+              title="Zabbix Appliance VirtualBox"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+      </div>
+
+      <!-- Etapa 2.2 Clientes -->
+      <div class="step open" id="step-2-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">2.2</span>
+          <span class="step-title">Instalar Windows 11 Pro e Ubuntu Desktop</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <div class="tabs-container">
+            <div class="tabs-nav">
+              <button class="tab-btn active" onclick="openTab(event, 'install-win')">🪟 Windows 11 Pro</button>
+              <button class="tab-btn" onclick="openTab(event, 'install-linux')">🐧 Ubuntu Desktop</button>
+            </div>
+
+            <div id="install-win" class="tab-pane active">
+              <ol>
+                <li>Inicie a VM <code>ClienteWindows</code> com a ISO anexada</li>
+                <li>Selecione idioma: <strong>Português (Brasil)</strong> e clique em <strong>Instalar agora</strong></li>
+                <li>Na tela de ativação: <strong>"Não tenho uma chave de produto"</strong></li>
+                <li>Selecione: <strong>Windows 11 Pro</strong></li>
+                <li>Particionamento: use o disco inteiro (padrão)</li>
+                <li>No OOBE (configuração inicial), quando pedir conta Microsoft:<br/>
+                  clique em <strong>"Opções de entrada" → "Conta offline"</strong></li>
+                <li>Crie o usuário local:
+                  <ul>
+                    <li>Nome: <code>AlunoLab</code></li>
+                    <li>Senha: <code>Lab@2024</code></li>
+                  </ul>
+                </li>
+              </ol>
+              <div class="callout tip">
+                <div class="callout-icon">💡</div>
+                <div class="callout-body">
+                  <div class="callout-title">Por que Conta Local e não Microsoft?</div>
+                  Em ambientes de laboratório, contas locais são mais práticas — sem necessidade de internet, sem configurações de sincronização que podem complicar a aula.
+                </div>
+              </div>
+            </div>
+
+            <div id="install-linux" class="tab-pane">
+              <ol>
+                <li>Inicie a VM <code>ClienteLinux</code> e selecione <strong>Install Ubuntu</strong></li>
+                <li>Idioma: <strong>Português (Brasil)</strong></li>
+                <li>Tipo de instalação: <strong>Instalação Normal</strong></li>
+                <li>Particionar: use o disco inteiro</li>
+                <li>Configure o usuário:
+                  <ul>
+                    <li>Nome: <code>aluno</code></li>
+                    <li>Senha: <code>aluno123</code></li>
+                    <li>Marque "Solicitar senha ao entrar"</li>
+                  </ul>
+                </li>
+                <li>Aguarde a instalação e reinicie (remova a ISO quando solicitado)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 3
+    ====================================================== -->
+    <section class="phase-section" id="fase3">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #3fb950">FASE 03</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Configurando os Endereços IP</div>
+          <div class="phase-duration">Duração estimada: 40 minutos</div>
+        </div>
+      </div>
+
+      <div class="callout concept">
+        <div class="callout-icon">🏠</div>
+        <div class="callout-body">
+          <div class="callout-title">Por que usar IPs Estáticos (Fixos)?</div>
+          Imagine que o Servidor Zabbix é o "gerente" e os agentes nas máquinas clientes são "funcionários". Se o gerente mudar de endereço toda semana (IP dinâmico via DHCP), os funcionários nunca sabem onde entregar os relatórios. IPs estáticos garantem que o servidor sempre estará no mesmo "endereço" e os agentes sempre encontrarão o servidor.
+        </div>
+      </div>
+
+      <!-- 3.1 Servidor -->
+      <div class="step open" id="step-3-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">3.1</span>
+          <span class="step-title">Configurar IP Estático no Servidor Zabbix (via console)</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>Ligue a VM <code>ZabbixServer</code> e faça login (<code>root</code> / <code>zabbix</code>). Identifique as interfaces de rede:</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — terminal do servidor</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Lista todas as interfaces de rede disponíveis</span>
+ip a</pre>
+          </div>
+
+          <p>Você verá algo parecido com:</p>
+          <ul>
+            <li><code>enp0s3</code> → Adaptador 1 (NAT) — já recebeu um IP via DHCP</li>
+            <li><code>enp0s8</code> → Adaptador 2 (Rede Interna) — sem IP ainda</li>
+          </ul>
+
+          <p>A Appliance usa o AlmaLinux, que emprega o <strong>NetworkManager</strong> via <code>nmcli</code>:</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — configurar IP estático no Adaptador 2</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># 1) Verifica as conexões existentes</span>
+nmcli connection show
+
+<span class="code-comment"># 2) Cria uma nova conexão com IP estático para a rede interna
+#    (substitua "enp0s8" pelo nome correto da sua interface)</span>
+nmcli connection add \
+  type ethernet \
+  con-name "rede-interna" \
+  ifname enp0s8 \
+  ipv4.method manual \
+  ipv4.addresses <span class="code-ip">192.168.56.10/24</span>
+
+<span class="code-comment"># 3) Ativa a conexão</span>
+nmcli connection up "rede-interna"
+
+<span class="code-comment"># 4) Verifica se o IP foi aplicado</span>
+ip a show enp0s8</pre>
+          </div>
+
+          <div class="callout success">
+            <div class="callout-icon">✅</div>
+            <div class="callout-body">
+              <div class="callout-title">Resultado Esperado</div>
+              A saída do <code>ip a show enp0s8</code> deve mostrar: <code>inet 192.168.56.10/24</code>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 Clientes -->
+      <div class="step open" id="step-3-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">3.2</span>
+          <span class="step-title">Configurar IPs nos Clientes Windows 11 e Linux</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <div class="tabs-container">
+            <div class="tabs-nav">
+              <button class="tab-btn active" onclick="openTab(event, 'ip-win')">🪟 Windows 11</button>
+              <button class="tab-btn" onclick="openTab(event, 'ip-linux')">🐧 Ubuntu</button>
+            </div>
+
+            <div id="ip-win" class="tab-pane active">
+              <ol>
+                <li>Abra: <strong>Configurações → Rede e Internet → Ethernet</strong></li>
+                <li>Clique na interface de rede → <strong>Editar</strong> (próximo a "Atribuição de IP")</li>
+                <li>Mude de <em>Automático (DHCP)</em> para <strong>Manual</strong></li>
+                <li>Preencha:
+                  <table class="data-table" style="margin-top:10px">
+                    <tr><th>Campo</th><th>Valor</th></tr>
+                    <tr><td>Endereço IPv4</td><td><code>192.168.56.20</code></td></tr>
+                    <tr><td>Comprimento do prefixo</td><td><code>24</code></td></tr>
+                    <tr><td>Gateway</td><td><code>192.168.56.10</code></td></tr>
+                    <tr><td>DNS preferencial</td><td><code>8.8.8.8</code></td></tr>
+                  </table>
+                </li>
+                <li>Clique em <strong>Salvar</strong></li>
+              </ol>
+              <div class="callout tip">
+                <div class="callout-icon">💡</div>
+                <div class="callout-body">
+                  <div class="callout-title">Alternativa via PowerShell (mais rápido)</div>
+                </div>
+              </div>
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span class="code-lang">powershell — executar como Administrador</span>
+                  <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+                </div>
+                <pre><span class="code-comment"># Identifica o nome do adaptador</span>
+Get-NetAdapter
+
+<span class="code-comment"># Configura IP estático (substitua "Ethernet" pelo nome correto)</span>
+New-NetIPAddress `
+  -InterfaceAlias "Ethernet" `
+  -IPAddress <span class="code-ip">192.168.56.20</span> `
+  -PrefixLength 24 `
+  -DefaultGateway <span class="code-ip">192.168.56.10</span>
+
+<span class="code-comment"># Configura DNS</span>
+Set-DnsClientServerAddress `
+  -InterfaceAlias "Ethernet" `
+  -ServerAddresses "8.8.8.8"</pre>
+              </div>
+            </div>
+
+            <div id="ip-linux" class="tab-pane">
+              <p>No Ubuntu Desktop, use a interface gráfica do NetworkManager:</p>
+              <ol>
+                <li>Clique no ícone de rede no canto superior direito → <strong>Configurações de rede</strong></li>
+                <li>Clique no ícone de engrenagem ⚙️ da conexão com fio</li>
+                <li>Aba <strong>IPv4</strong> → Método: <strong>Manual</strong></li>
+                <li>Clique em <strong>Adicionar</strong> e preencha:
+                  <table class="data-table" style="margin-top:10px">
+                    <tr><th>Campo</th><th>Valor</th></tr>
+                    <tr><td>Endereço</td><td><code>192.168.56.30</code></td></tr>
+                    <tr><td>Máscara de sub-rede</td><td><code>255.255.255.0</code></td></tr>
+                    <tr><td>Gateway</td><td><code>192.168.56.10</code></td></tr>
+                  </table>
+                </li>
+                <li>Clique em <strong>Aplicar</strong> e desconecte/reconecte a rede</li>
+              </ol>
+              <p>Ou via terminal:</p>
+              <div class="code-block">
+                <div class="code-block-header">
+                  <span class="code-lang">bash — terminal do Ubuntu Desktop</span>
+                  <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+                </div>
+                <pre><span class="code-comment"># Listar conexões</span>
+nmcli connection show
+
+<span class="code-comment"># Configurar IP (adapte "Wired connection 1" ao nome exibido)</span>
+sudo nmcli connection modify "Wired connection 1" \
+  ipv4.method manual \
+  ipv4.addresses <span class="code-ip">192.168.56.30/24</span> \
+  ipv4.gateway <span class="code-ip">192.168.56.10</span>
+
+sudo nmcli connection up "Wired connection 1"
+ip a</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 Teste Ping -->
+      <div class="step open" id="step-3-3">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">3.3</span>
+          <span class="step-title">Testar Conectividade com Ping</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>O comando <code>ping</code> envia pacotes de teste e espera resposta. É o "Alô, tem alguém aí?" da rede.</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — execute no servidor Zabbix</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Ping para o cliente Windows</span>
+ping -c 4 <span class="code-ip">192.168.56.20</span>
+
+<span class="code-comment"># Ping para o cliente Linux</span>
+ping -c 4 <span class="code-ip">192.168.56.30</span></pre>
+          </div>
+
+          <div class="callout danger">
+            <div class="callout-icon">🛡️</div>
+            <div class="callout-body">
+              <div class="callout-title">O Windows 11 Bloqueia Ping por Padrão!</div>
+              O Firewall do Windows 11 bloqueia solicitações ICMP (ping) por padrão. Para liberar no laboratório:
+              <br/><br/>
+              <strong>Via Configurações de Segurança:</strong><br/>
+              Segurança do Windows → Firewall e proteção de rede → Configurações avançadas do firewall → Regras de Entrada → Localize <em>"Compartilhamento de arquivo e impressora (Solicitação de Eco - ICMPv4-In)"</em> → Clique com botão direito → <strong>Habilitar Regra</strong>
+              <br/><br/>
+              <strong>Via PowerShell (mais rápido):</strong>
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">powershell — executar como Administrador no Windows 11</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Habilita ping (ICMP) no Firewall do Windows 11</span>
+netsh advfirewall firewall add rule `
+  name="Habilitar Ping ICMP" `
+  protocol=icmpv4:8,any `
+  dir=in `
+  action=allow</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 4
+    ====================================================== -->
+    <section class="phase-section" id="fase4">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #d29922">FASE 04</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Acessando o Painel do Zabbix Appliance</div>
+          <div class="phase-duration">Duração estimada: 20 minutos</div>
+        </div>
+      </div>
+
+      <div class="callout success">
+        <div class="callout-icon">🎉</div>
+        <div class="callout-body">
+          <div class="callout-title">A Grande Vantagem da Appliance</div>
+          Como usamos a Appliance oficial, o Zabbix Server, banco de dados (MySQL/PostgreSQL) e frontend web já estão instalados e funcionando. Basta acessar o painel pelo navegador e começar a monitorar!
+        </div>
+      </div>
+
+      <div class="step open" id="step-4-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">4.1</span>
+          <span class="step-title">Acessar o Painel Web do Zabbix</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>No navegador do <strong>ClienteLinux</strong> (ou ClienteWindows), acesse:</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">URL — barra de endereços do navegador</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre>http://<span class="code-ip">192.168.56.10</span>/zabbix</pre>
+          </div>
+
+          <p>Na tela de login, use as credenciais padrão da appliance:</p>
+          <table class="data-table">
+            <tr><th>Campo</th><th>Valor</th></tr>
+            <tr><td>Usuário</td><td><code>Admin</code> (com 'A' maiúsculo)</td></tr>
+            <tr><td>Senha</td><td><code>zabbix</code></td></tr>
+          </table>
+
+          <div class="img-placeholder">
+            <div class="img-placeholder-icon">🖼️</div>
+            <div>Imagem: Tela de login do Zabbix Web</div>
+            <div style="margin-top:4px; font-size:11px; color:#484f58">Substitua pela captura da tela real do login</div>
+          </div>
+
+          <div class="callout tip">
+            <div class="callout-icon">🔐</div>
+            <div class="callout-body">
+              <div class="callout-title">Tarefa de Boas Práticas</div>
+              Após o login, altere a senha: clique no ícone do usuário (canto superior direito) → <strong>Perfil</strong> → Campo senha → Salvar. Em produção, senhas padrão nunca devem permanecer.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-4-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">4.2</span>
+          <span class="step-title">Verificar que os serviços estão ativos (opcional)</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>Se quiser confirmar via console que tudo está rodando no servidor:</p>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — console do ZabbixServer</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Verifica status de todos os serviços do Zabbix</span>
+systemctl status zabbix-server
+systemctl status zabbix-agent2
+systemctl status httpd   <span class="code-comment"># ou apache2, dependendo da versão da appliance</span>
+
+<span class="code-comment"># Todos devem mostrar: Active: active (running)</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 5
+    ====================================================== -->
+    <section class="phase-section" id="fase5">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #f85149">FASE 05</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Instalando os Zabbix Agents nos Clientes</div>
+          <div class="phase-duration">Duração estimada: 30 minutos</div>
+        </div>
+      </div>
+
+      <div class="callout concept">
+        <div class="callout-icon">🕵️</div>
+        <div class="callout-body">
+          <div class="callout-title">O que é o Zabbix Agent?</div>
+          O Zabbix Server <strong>não invade</strong> as máquinas clientes. Ele precisa de um "representante local" — o <strong>Zabbix Agent 2</strong> — que roda em segundo plano em cada cliente, coletando métricas (CPU, memória, disco, processos) e enviando-as ao servidor pela porta <strong>TCP 10050</strong>. Pense no agente como um funcionário dentro da empresa que manda relatórios para o gerente central.
+        </div>
+      </div>
+
+      <!-- 5.1 Windows 11 -->
+      <div class="step open" id="step-5-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">5.1</span>
+          <span class="step-title">Instalar Zabbix Agent 2 no Windows 11 Pro</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+
+          <div class="callout warning">
+            <div class="callout-icon">🌐</div>
+            <div class="callout-body">
+              <div class="callout-title">Problema: ClienteWindows não tem internet!</div>
+              A VM ClienteWindows está apenas na Rede Interna (sem NAT). Para baixar o instalador, use uma das opções: (a) baixe o MSI na máquina física e copie via pasta compartilhada do VirtualBox, ou (b) temporariamente adicione um adaptador NAT ao ClienteWindows, baixe, instale e remova o NAT depois.
+            </div>
+          </div>
+
+          <ol>
+            <li>Baixe o instalador do Zabbix Agent 2 (formato <code>.msi</code>) em: <code>https://www.zabbix.com/download_agents</code></li>
+            <li>Execute o arquivo <code>.msi</code> como <strong>Administrador</strong></li>
+            <li>Na tela de configuração, preencha com atenção:
+              <table class="data-table" style="margin-top:10px">
+                <tr><th>Campo</th><th>Valor</th></tr>
+                <tr><td>Zabbix server IP/DNS</td><td><code>192.168.56.10</code></td></tr>
+                <tr><td>Agent listen port</td><td><code>10050</code></td></tr>
+                <tr><td>Host name</td><td><code>ClienteWindows</code></td></tr>
+              </table>
+            </li>
+            <li>Conclua a instalação. O serviço <code>Zabbix Agent 2</code> será criado automaticamente.</li>
+          </ol>
+
+          <p>Confirme que o serviço está rodando via PowerShell:</p>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">powershell — verificar serviço do agente</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Verifica o status do serviço do Zabbix Agent</span>
+Get-Service "Zabbix Agent 2"
+<span class="code-comment"># Status esperado: Running</span>
+
+<span class="code-comment"># Se estiver parado, inicie manualmente:</span>
+Start-Service "Zabbix Agent 2"</pre>
+          </div>
+
+          <div class="callout danger">
+            <div class="callout-icon">🛡️</div>
+            <div class="callout-body">
+              <div class="callout-title">Liberar Porta 10050 no Firewall do Windows 11</div>
+              O instalador normalmente cria a regra automaticamente, mas em caso de problemas, execute no PowerShell como Administrador:
+            </div>
+          </div>
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">powershell — liberar porta 10050 no Firewall</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Cria regra de firewall para o Zabbix Agent (porta 10050)</span>
+New-NetFirewallRule `
+  -DisplayName "Zabbix Agent 10050" `
+  -Direction Inbound `
+  -Protocol TCP `
+  -LocalPort 10050 `
+  -Action Allow</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5.2 Linux -->
+      <div class="step open" id="step-5-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">5.2</span>
+          <span class="step-title">Instalar Zabbix Agent 2 no Ubuntu Desktop</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+
+          <div class="callout warning">
+            <div class="callout-icon">🌐</div>
+            <div class="callout-body">
+              <div class="callout-title">ClienteLinux também não tem internet direta</div>
+              Mesma situação: adicione temporariamente um adaptador NAT para baixar o agente, depois remova. Ou copie o pacote via pasta compartilhada.
+            </div>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — terminal do ClienteLinux</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># 1) Adiciona o repositório oficial do Zabbix 7.0</span>
+wget https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_7.0-2+ubuntu22.04_all.deb
+sudo dpkg -i zabbix-release_7.0-2+ubuntu22.04_all.deb
+sudo apt update
+
+<span class="code-comment"># 2) Instala apenas o agente (não o servidor)</span>
+sudo apt install -y zabbix-agent2</pre>
+          </div>
+
+          <p>Agora configure o agente para saber qual é o servidor:</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — editar configuração do agente</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre>sudo nano /etc/zabbix/zabbix_agent2.conf</pre>
+          </div>
+
+          <p>Dentro do arquivo, localize e altere as três linhas abaixo (use <code>Ctrl+W</code> para buscar):</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">config — zabbix_agent2.conf</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Quem pode coletar dados passivos desta máquina (o Servidor)</span>
+Server=<span class="code-ip">192.168.56.10</span>
+
+<span class="code-comment"># Para onde enviar dados ativos (monitoramento por iniciativa do agente)</span>
+ServerActive=<span class="code-ip">192.168.56.10</span>
+
+<span class="code-comment"># Nome que aparecerá no painel do Zabbix (deve ser único!)</span>
+Hostname=ClienteLinux</pre>
+          </div>
+
+          <p>Salve (<code>Ctrl+O</code>, <code>Enter</code>, <code>Ctrl+X</code>) e reinicie o agente:</p>
+
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — iniciar e habilitar o agente</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre>sudo systemctl restart zabbix-agent2
+sudo systemctl enable zabbix-agent2
+sudo systemctl status zabbix-agent2
+<span class="code-comment"># Resultado esperado: Active: active (running)</span></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 6
+    ====================================================== -->
+    <section class="phase-section" id="fase6">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #bc8cff">FASE 06</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Adicionando Hosts e Monitorando</div>
+          <div class="phase-duration">Duração estimada: 30 minutos</div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-6-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">6.1</span>
+          <span class="step-title">Cadastrar os Hosts no Painel Zabbix</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>No painel web (<code>http://192.168.56.10/zabbix</code>), registre os dois clientes:</p>
+
+          <div class="tabs-container">
+            <div class="tabs-nav">
+              <button class="tab-btn active" onclick="openTab(event, 'host-win')">🪟 ClienteWindows</button>
+              <button class="tab-btn" onclick="openTab(event, 'host-linux')">🐧 ClienteLinux</button>
+            </div>
+
+            <div id="host-win" class="tab-pane active">
+              <ol>
+                <li>Vá em: <strong>Configuration (ou "Coletar") → Hosts → Create host</strong></li>
+                <li>Aba <strong>Host</strong>:
+                  <ul>
+                    <li>Host name: <code>ClienteWindows</code></li>
+                    <li>Groups: <code>Windows servers</code></li>
+                    <li>Interfaces → Add → Agent: IP <code>192.168.56.20</code>, Port <code>10050</code></li>
+                  </ul>
+                </li>
+                <li>Aba <strong>Templates</strong> → Add → procure: <code>Windows by Zabbix agent</code></li>
+                <li>Clique em <strong>Add</strong></li>
+              </ol>
+            </div>
+
+            <div id="host-linux" class="tab-pane">
+              <ol>
+                <li>Vá em: <strong>Configuration → Hosts → Create host</strong></li>
+                <li>Aba <strong>Host</strong>:
+                  <ul>
+                    <li>Host name: <code>ClienteLinux</code></li>
+                    <li>Groups: <code>Linux servers</code></li>
+                    <li>Interfaces → Add → Agent: IP <code>192.168.56.30</code>, Port <code>10050</code></li>
+                  </ul>
+                </li>
+                <li>Aba <strong>Templates</strong> → Add → procure: <code>Linux by Zabbix agent</code></li>
+                <li>Clique em <strong>Add</strong></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="callout tip">
+            <div class="callout-icon">💡</div>
+            <div class="callout-body">
+              <div class="callout-title">Templates: Métricas Prontas da Comunidade</div>
+              Os Templates são coleções de métricas, gráficos e alertas já configurados pela comunidade Zabbix. Ao aplicar o template "Windows by Zabbix agent", você instantaneamente passa a monitorar dezenas de indicadores sem configurar nada manualmente.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-6-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">6.2</span>
+          <span class="step-title">Verificar Status dos Hosts (o "ZBX Verde")</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <p>Acesse: <strong>Monitoring → Hosts</strong></p>
+          <p>Aguarde 1–2 minutos. O indicador de disponibilidade deve mudar para <span style="color:var(--accent-green); font-weight:700">ZBX ●</span> (verde).</p>
+
+          <div class="img-placeholder">
+            <div class="img-placeholder-icon">🖼️</div>
+            <div>Imagem: Tela Monitoring → Hosts com status ZBX verde</div>
+            <div style="margin-top:4px; font-size:11px; color:#484f58">Substitua pela captura real dos hosts monitorados</div>
+          </div>
+
+          <div class="callout danger">
+            <div class="callout-icon">🔴</div>
+            <div class="callout-body">
+              <div class="callout-title">Status vermelho? Checklist de troubleshooting:</div>
+              <ol style="color:inherit; margin-top:8px">
+                <li>O serviço do Zabbix Agent está rodando na VM cliente?</li>
+                <li>O <code>Hostname</code> no arquivo de configuração bate com o "Host name" cadastrado no painel?</li>
+                <li>O IP do agente no painel está correto?</li>
+                <li>O Firewall está bloqueando a porta <code>10050</code>?</li>
+                <li>As VMs conseguem se pingar? (Teste da Fase 3)</li>
+              </ol>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         FASE 7 — STRESS TEST E AVALIAÇÃO
+    ====================================================== -->
+    <section class="phase-section" id="fase7">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #ff7b72">FASE 07</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Prova de Fogo — Stress Test & Avaliação</div>
+          <div class="phase-duration">Duração estimada: 30 minutos</div>
+        </div>
+      </div>
+
+      <div class="callout concept">
+        <div class="callout-icon">💣</div>
+        <div class="callout-body">
+          <div class="callout-title">O que é um Stress Test?</div>
+          É um teste que força um componente (processador, memória, disco) a trabalhar no limite máximo. No contexto do monitoramento, ele serve como <strong>prova visual</strong> de que o sistema de monitoramento está funcionando — vemos o gráfico subir em tempo real enquanto o cliente "sofre". É exatamente o que o time de TI faz ao validar novos servidores.
+        </div>
+      </div>
+
+      <div class="step open" id="step-7-1">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">7.1</span>
+          <span class="step-title">Executar o Stress Test no ClienteLinux</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <div class="code-block">
+            <div class="code-block-header">
+              <span class="code-lang">bash — terminal do ClienteLinux</span>
+              <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+            </div>
+            <pre><span class="code-comment"># Instala a ferramenta de stress</span>
+sudo apt install -y stress
+
+<span class="code-comment"># Força 4 núcleos de CPU ao máximo por 60 segundos</span>
+stress --cpu 4 --timeout 60s</pre>
+          </div>
+
+          <p><strong>Imediatamente</strong> após rodar o comando, vá ao painel do Zabbix e observe:</p>
+          <ol>
+            <li><strong>Monitoring → Latest Data</strong> → filtre por <code>ClienteLinux</code></li>
+            <li>Encontre a métrica <code>CPU utilization</code> e clique em <strong>Graph</strong></li>
+            <li>Observe o consumo disparar para próximo de 100%!</li>
+          </ol>
+
+          <div class="img-placeholder">
+            <div class="img-placeholder-icon">📊</div>
+            <div>Imagem: Gráfico de CPU disparando durante o stress test</div>
+            <div style="margin-top:4px; font-size:11px; color:#484f58">Capture o gráfico do Zabbix durante o teste — este será um dos seus entregáveis</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step open" id="step-7-2">
+        <div class="step-header" onclick="toggleStep(this)">
+          <span class="step-num">7.2</span>
+          <span class="step-title">Criar um Dashboard Personalizado</span>
+          <span class="step-arrow">▶</span>
+        </div>
+        <div class="step-body">
+          <ol>
+            <li>Vá em: <strong>Monitoring → Dashboards → Create Dashboard</strong></li>
+            <li>Adicione os seguintes widgets:
+              <ul>
+                <li><strong>Graph</strong> → CPU utilization do <code>ClienteLinux</code></li>
+                <li><strong>Graph</strong> → Available memory do <code>ClienteWindows</code></li>
+                <li><strong>Problems</strong> → mostra alertas ativos de todos os hosts</li>
+                <li><strong>Host availability</strong> → resumo visual dos status</li>
+              </ul>
+            </li>
+            <li>Salve o dashboard com o nome: <code>Dashboard Lab - [seu nome]</code></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         CHECKLIST DE ENTREGA
+    ====================================================== -->
+    <section class="phase-section" id="entrega">
+      <div class="phase-header">
+        <span class="phase-num" style="--phase-color: #3fb950">ENTREGA</span>
+        <div class="phase-title-group">
+          <div class="phase-title">Checklist de Entregáveis</div>
+          <div class="phase-duration">Marque os itens conforme conclui</div>
+        </div>
+      </div>
+
+      <div class="checklist">
+        <div class="checklist-title">📋 O que você deve entregar</div>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Print 1:</strong> Tela <em>Monitoring → Hosts</em> com o indicador
+            <span style="color:var(--accent-green)">ZBX verde</span> nas duas máquinas (ClienteWindows e ClienteLinux)
+          </label>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Print 2:</strong> Gráfico de CPU do ClienteLinux disparando durante o stress test
+          </label>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Print 3:</strong> Seu Dashboard personalizado com pelo menos 3 widgets configurados
+          </label>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Questão Teórica 1:</strong> Se não tivéssemos fixado um IP Estático no Servidor Zabbix (usando DHCP), o que aconteceria com o monitoramento após uma reinicialização da rede? Explique em pelo menos 5 linhas.
+          </label>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Questão Teórica 2:</strong> Qual a função prática do Adaptador NAT no servidor, se toda a comunicação de monitoramento ocorre pela Rede Interna? Quando ele seria desnecessário em produção?
+          </label>
+        </label>
+
+        <label class="check-item">
+          <input type="checkbox" onchange="updateProgress()" />
+          <label>
+            <strong>Questão Teórica 3 (bônus):</strong> Em uma infraestrutura com pfSense, onde ele seria posicionado em relação ao Zabbix? Descreva uma regra de firewall que você criaria para proteger a porta 10050 do Agente.
+          </label>
+        </label>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- ======================================================
+         APÊNDICE: PFSENSE
+    ====================================================== -->
+    <div class="pfsense-note">
+      <h3>🔥 Apêndice — O Papel do pfSense nesta Topologia</h3>
+      <p style="color:var(--text-secondary); margin-bottom:16px">
+        O pfSense é um sistema de firewall/roteador open source que, em uma infraestrutura real, seria posicionado <strong>entre a Internet e a rede interna</strong>, controlando todo o tráfego.
+      </p>
+
+      <div class="code-block">
+        <div class="code-block-header">
+          <span class="code-lang">diagrama — topologia com pfSense</span>
+          <button class="btn-copy" onclick="copyCode(this)">📋 Copiar</button>
+        </div>
+        <pre>[Internet]
+    |
+[pfSense VM]  ← Firewall / Roteador / DHCP Server
+    |          ← Define regras: quem acessa o quê e por qual porta
+[Switch Virtual: labrede / 192.168.56.0/24]
+    |
+[ZabbixServer .10] — [ClienteWindows .20] — [ClienteLinux .30]</pre>
+      </div>
+
+      <p style="color:var(--text-secondary); margin-top:12px">
+        Com pfSense, as VMs clientes <strong>não precisariam de IP manual</strong> — o pfSense atuaria como servidor DHCP com reservas fixas por MAC Address. Toda regra de tráfego da porta 10050 passaria pelo firewall antes de chegar ao Zabbix. Em um <strong>próximo laboratório</strong>, inseriremos uma VM pfSense entre o NAT e a rede interna para completar a topologia corporativa.
+      </p>
+    </div>
+
+  </main>
+</div>
+
+<!-- BOTÃO VOLTAR AO TOPO -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Voltar ao topo">↑</button>
+
+
+<script src="script.js"></script>
+</body>
+</html>
